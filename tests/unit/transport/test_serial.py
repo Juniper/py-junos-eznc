@@ -91,10 +91,8 @@ class TestSerialWin(unittest.TestCase):
             ("shell", "shell"),
         ]
         mock_serial_read.side_effect = [
-            six.b(
-                "<!-- No zombies were killed during the creation of this user interface -->"
-            ),
-            six.b(""),
+            b"<!-- No zombies were killed during the creation of this user interface -->",
+            b"",
             six.b(
                 """<!-- user root, class super-user -->
 <hello xmlns="urn:ietf:params:xml:ns:netconf:base:1.0">
@@ -117,7 +115,7 @@ class TestSerialWin(unittest.TestCase):
 </hello>
 ]]>]]>"""
             ),
-            six.b(""),
+            b"",
         ]
         self.dev.open()
 
