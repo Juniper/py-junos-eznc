@@ -1441,7 +1441,7 @@ class Device(_Connection):
                 port=self._port,
                 sock_fd=self._sock_fd,
                 sock=self._sock,  # support for ProxyCommand parameter
-                auth_handler = self._auth_handler,
+                auth_handler=self._auth_handler,
                 username=self._auth_user,
                 password=self._auth_password,
                 hostkey_verify=hostkey_verify,
