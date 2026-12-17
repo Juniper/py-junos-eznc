@@ -1152,6 +1152,9 @@ class Device(_Connection):
             **REQUIRED** file descriptor of an existing socket instead of providing a host.
             Used for outbound ssh.
 
+        :param func auth_hander:
+            *OPTIONAL* auth handler for interactive authentication (e.g. two-factor challenge).
+
         :param str user:
             *OPTIONAL* login user-name, uses $USER if not provided
 
@@ -1246,6 +1249,10 @@ class Device(_Connection):
             Wraps :class:`paramiko.proxy.ProxyCommand` and is passed as the
             ``sock`` argument to the underlying ncclient transport.
             Cannot be combined with ``sock_fd``.
+
+        :param socket sock:
+            *OPTIONAL* pass socket directly to ncclient.
+            Cannot be combined with ``proxy_command`` or ``sock_fd``.
         """
 
         # ----------------------------------------
@@ -1256,6 +1263,8 @@ class Device(_Connection):
 
         self._port = kvargs.get("port", 830)
         self._sock_fd = kvargs.get("sock_fd", None)
+        self._sock = kvargs.get("sock", None)
+        self._auth_handler = kvargs.get("auth_handler", None)
         self._gather_facts = kvargs.get("gather_facts", True)
         self._normalize = kvargs.get("normalize", False)
         self._auto_probe = kvargs.get("auto_probe", self.__class__.auto_probe)
@@ -1424,19 +1433,19 @@ class Device(_Connection):
                 hostkey_verify = self._hostkey_verify
 
             # build sock from proxy_command if provided
-            sock = None
-            if self._proxy_command:
+            if self._proxy_command and not self._sock:
                 proxy_cmd = self._proxy_command.replace("%h", self._hostname).replace(
                     "%p", str(self._port)
                 )
-                sock = paramiko.proxy.ProxyCommand(proxy_cmd)
+                self._sock = paramiko.proxy.ProxyCommand(proxy_cmd)
 
             # open connection using ncclient transport
             self._conn = netconf_ssh.connect(
                 host=self._hostname,
                 port=self._port,
                 sock_fd=self._sock_fd,
-                sock=sock,  # support for ProxyCommand parameter
+                sock=self._sock,
+                auth_handler=self._auth_handler,
                 username=self._auth_user,
                 password=self._auth_password,
                 hostkey_verify=hostkey_verify,
