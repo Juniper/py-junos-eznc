@@ -1249,6 +1249,10 @@ class Device(_Connection):
             Wraps :class:`paramiko.proxy.ProxyCommand` and is passed as the
             ``sock`` argument to the underlying ncclient transport.
             Cannot be combined with ``sock_fd``.
+
+        :param socket sock:
+            *OPTIONAL* pass socket directly to ncclient.
+            Cannot be combined with ``proxy_command`` or ``sock_fd``.
         """
 
         # ----------------------------------------
@@ -1440,7 +1444,7 @@ class Device(_Connection):
                 host=self._hostname,
                 port=self._port,
                 sock_fd=self._sock_fd,
-                sock=self._sock,  # support for ProxyCommand parameter
+                sock=self._sock,
                 auth_handler=self._auth_handler,
                 username=self._auth_user,
                 password=self._auth_password,
