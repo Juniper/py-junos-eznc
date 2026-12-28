@@ -108,8 +108,14 @@ class TestDevice(unittest.TestCase):
 
     @patch("jnpr.junos.device.netconf_ssh")
     def test_device_ConnectRefusedError(self, mock_manager):
-        mock_manager.connect.side_effect = NcErrors.SSHError
-        self.assertRaises(EzErrors.ConnectRefusedError, self.dev.open)
+        reason = "Negotiation failed: Incompatible ssh peer (no acceptable host key)"
+        err = NcErrors.SSHError(reason)
+        mock_manager.connect.side_effect = err
+        with self.assertRaises(EzErrors.ConnectRefusedError) as ctx:
+            self.dev.open()
+        self.assertIs(ctx.exception.msg, err)
+        self.assertIs(ctx.exception.__cause__, err)
+        self.assertIn(reason, str(ctx.exception))
 
     @patch("jnpr.junos.device.netconf_ssh")
     @patch("jnpr.junos.device.datetime")

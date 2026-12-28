@@ -1468,7 +1468,9 @@ class Device(_Connection):
             ts_err = datetime.datetime.now()
             diff_ts = ts_err - ts_start
             if diff_ts.seconds < 3:
-                raise EzErrors.ConnectRefusedError(self)
+                # keep the original error: SSH negotiation failures (host key
+                # or key exchange mismatch, for example) also land here
+                raise EzErrors.ConnectRefusedError(self, err) from err
 
             # at this point, we assume that the connection
             # has timed out due to ip-reachability issues
