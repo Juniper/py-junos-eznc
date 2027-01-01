@@ -40,10 +40,14 @@ from ncclient.operations import RPCError
 from ncclient.operations.third_party.juniper.rpc import ExecuteRpc
 from ncclient.transport.session import SessionListener
 
-if sys.version_info[0] >= 3:
-    NCCLIENT_FILTER_XML = len(inspect.signature(ExecuteRpc.request).parameters) == 3
-else:
-    NCCLIENT_FILTER_XML = len(inspect.getargspec(ExecuteRpc.request).args) == 3
+
+def _has_filter_xml(request_func):
+    if sys.version_info[0] >= 3:
+        return "filter_xml" in inspect.signature(request_func).parameters
+    return "filter_xml" in inspect.getargspec(request_func).args
+
+
+NCCLIENT_FILTER_XML = _has_filter_xml(ExecuteRpc.request)
 
 _MODULEPATH = os.path.dirname(__file__)
 
@@ -1088,6 +1092,8 @@ class Device(_Connection):
         :returns: the current RPC XML Transformation.
         """
         try:
+            if hasattr(type(self._conn), "device_handler"):
+                return self._conn.device_handler.transform_reply
             return self._conn._device_handler.transform_reply
         except AttributeError:
             if self._conn is None:
@@ -1101,7 +1107,10 @@ class Device(_Connection):
         :param lambda value:
             New transform lambda
         """
-        self._conn._device_handler.transform_reply = func
+        if hasattr(type(self._conn), "device_handler"):
+            self._conn.device_handler.transform_reply = func
+        else:
+            self._conn._device_handler.transform_reply = func
 
     # -----------------------------------------------------------------------
     # CONSTRUCTOR
@@ -1452,7 +1461,14 @@ class Device(_Connection):
                     "use_filter": self._use_filter,
                 },
             )
-            self._conn._session.add_listener(DeviceSessionListener(self))
+            if hasattr(type(self._conn), "session"):
+                try:
+                    session = self._conn.session()
+                except NotImplementedError:
+                    session = self._conn._session
+            else:
+                session = self._conn._session
+            session.add_listener(DeviceSessionListener(self))
         except NcErrors.AuthenticationError as err:
             # bad authentication credentials
             raise EzErrors.ConnectAuthError(self)
@@ -1530,9 +1546,9 @@ class Device(_Connection):
     @ignoreWarnDecorator
     def _rpc_reply(self, rpc_cmd_e, filter_xml=None):
         if NCCLIENT_FILTER_XML:
-            return self._conn.rpc(rpc_cmd_e, filter_xml)._NCElement__doc
+            return JXML._nc_element_root(self._conn.rpc(rpc_cmd_e, filter_xml))
         else:
-            return self._conn.rpc(rpc_cmd_e)._NCElement__doc
+            return JXML._nc_element_root(self._conn.rpc(rpc_cmd_e))
 
     # -----------------------------------------------------------------------
     # Context Manager
