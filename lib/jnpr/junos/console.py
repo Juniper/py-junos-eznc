@@ -278,7 +278,9 @@ class Console(_Connection):
             # but console RPCs hand back the reply as a raw string.
             reply = RPCReply(reply, huge_tree=self._huge_tree)
             reply.parse()
-        rpc_rsp_e = NCElement(reply, transform_reply, self._huge_tree)._NCElement__doc
+        rpc_rsp_e = JXML._nc_element_root(
+            NCElement(reply, transform_reply, self._huge_tree)
+        )
         return rpc_rsp_e
 
     # -------------------------------------------------------------------------
