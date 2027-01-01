@@ -215,12 +215,19 @@ def rpc_error(rpc_xml):
     return this_err
 
 
+def _nc_element_root(element):
+    try:
+        return element.root
+    except AttributeError:
+        return element._NCElement__doc
+
+
 def cscript_conf(reply):
     try:
         device_params = {"name": "junos"}
         device_handler = manager.make_device_handler(device_params)
         transform_reply = device_handler.transform_reply()
-        return NCElement(reply, transform_reply)._NCElement__doc
+        return _nc_element_root(NCElement(reply, transform_reply))
     except:
         return None
 
