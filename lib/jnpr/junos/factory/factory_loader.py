@@ -72,7 +72,8 @@ class FactoryLoader(object):
     def _fieldfunc_True(self, value_rhs):
         def true_test(x):
             if value_rhs.startswith("regex("):
-                return True if bool(re.search(value_rhs.strip("regex()"), x)) else False
+                regex = re.sub(r"^regex\(|\)$", "", value_rhs)
+                return True if bool(re.search(regex, x)) else False
             return x == value_rhs
 
         return true_test
@@ -80,7 +81,8 @@ class FactoryLoader(object):
     def _fieldfunc_False(self, value_rhs):
         def false_test(x):
             if value_rhs.startswith("regex("):
-                return False if bool(re.search(value_rhs.strip("regex()"), x)) else True
+                regex = re.sub(r"^regex\(|\)$", "", value_rhs)
+                return False if bool(re.search(regex, x)) else True
             return x != value_rhs
 
         return false_test
