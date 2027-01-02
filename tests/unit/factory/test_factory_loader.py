@@ -69,6 +69,13 @@ class TestFactoryLoader(unittest.TestCase):
         fn = self.fl._fieldfunc_True("regex(this|test)")
         self.assertFalse(fn("nope"))
 
+    def test_FactoryLoader__fieldfunc_regex_edge_characters(self):
+        # The pattern itself may start or end with characters from "regex()"
+        self.assertFalse(self.fl._fieldfunc_True("regex(error)")("ok"))
+        self.assertTrue(self.fl._fieldfunc_True("regex((up|down))")("down"))
+        self.assertTrue(self.fl._fieldfunc_False("regex(error)")("ok"))
+        self.assertFalse(self.fl._fieldfunc_False("regex((up|down))")("down"))
+
     def test_FactoryLoader__fieldfunc_False(self):
         fn = self.fl._fieldfunc_False("test")
         self.assertFalse(fn("test"))
